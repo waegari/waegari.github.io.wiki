@@ -1,1 +1,1 @@
-[Karel]:(https://stanford.edu/~cpiech/karel/lessons.html#/enlish/unit1/lesson1)
+[Karel]:(https://stanford.edu/~cpiech/karel/lessons.html#/enlish/unit1/lesson1) made by Stanford

@@ -1,8 +1,8 @@
 ### Category 1
-* [Markdown]: https://www.markdownguide.org/getting-started
+* [Markdown](https://www.markdownguide.org/getting-started)
 
 ### Dart & Flutter
-* [Flutter]: https://flutter.dev
+* [Flutter](https://flutter.dev)
 
 ### Python
-* [Python]: #
+* [Python](#)

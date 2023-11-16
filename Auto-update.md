@@ -65,18 +65,17 @@ test101.exe /SP- /SILENT /NOICONS
 
 ### [updat](https://pub.dev/packages/updat)을 통한 업데이트 테스트
 - 1.0.0 버전을 설치한 후 실행했다.
-<br>
-현재 앱 버전은 1.0.0이다.<br>
-서버가 “최신 버전은 1.0.1이야. (+ 경로 …에 업데이트 파일이 있어)”라고 알려 준다.<br>
+    현재 앱 버전은 1.0.0이다.
+    서버가 “최신 버전은 1.0.1이야. (+ 경로 …에 업데이트 파일이 있어)”라고 알려 준다.
 
-install now를 누르면,
-<br>
-커스터마이징한 [updat](https://pub.dev/packages/updat)가 1.0.0 버전의 프로그램을 닫고,<br>
-아까 만들어서 서버에 올려뒀던 test101_update.exe를 다운로드한 뒤 실행한다.<br>
+    install now를 누르면,
 
-그러면 test101_update.exe가 명령어<br>
-'''cmd.exe /c “test101.exe /SP- /SILENT /NOICONS”'''<br>
-를 수행한다.<br>
+    커스터마이징한 [updat](https://pub.dev/packages/updat)가 1.0.0 버전의 프로그램을 닫고,
+    아까 만들어서 서버에 올려뒀던 test101_update.exe를 다운로드한 뒤 실행한다.
 
-사용자 계정 컨트롤이 ‘이 앱이 디바이스를 변경하는 것을 허용하겠냐’고 묻는다. 사용자가 ‘예’를 누르면, 바로 업데이트가 진행된다.<br>
-위에서 언급한 inno_setup.iss에서, silent 설치인 경우에도 설치가 종료되면 앱을 실행하도록 설정해 뒀기 때문에, 업데이트가 끝나면 자동으로 1.0.1 버전의 앱이 실행된다.
+    그러면 test101_update.exe가 명령어
+'''cmd.exe /c “test101.exe /SP- /SILENT /NOICONS”'''
+    를 수행한다.
+
+    사용자 계정 컨트롤이 ‘이 앱이 디바이스를 변경하는 것을 허용하겠냐’고 묻는다. 사용자가 ‘예’를 누르면, 바로 업데이트가 진행된다.
+    위에서 언급한 inno_setup.iss에서, silent 설치인 경우에도 설치가 종료되면 앱을 실행하도록 설정해 뒀기 때문에, 업데이트가 끝나면 자동으로 1.0.1 버전의 앱이 실행된다.

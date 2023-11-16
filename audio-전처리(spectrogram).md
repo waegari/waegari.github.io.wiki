@@ -1,0 +1,1 @@
+음원(wav 파일)을 spectrogram으로 만드는 과정을 담은 블로그 [글]:(https://hyunlee103.tistory.com/36)

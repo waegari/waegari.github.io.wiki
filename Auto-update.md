@@ -12,15 +12,15 @@
 ### 조용한 설치(SILENT)
 - [inno_setup](https://jrsoftware.org) 공식 문서의 [기타 참고 사항](https://jrsoftware.org/ishelp/index.php?topic=technotes) 항목의 내용
   - To easily auto update your application, first make your application somehow detect a new version of your Setup.exe and make it locate or download this new version. Then, to auto update, start your Setup.exe from your application with for example the following command line:
-'''
+```
 /SP- /silent /noicons "/dir=expand:{autopf}\My Program"
-'''
+```
     - After starting setup.exe, exit your application as soon as possible. Note that to avoid problems with updating your .exe, Setup has an auto retry feature.
 Optionally you could also use the skipifsilent and skipifnotsilent flags and make your application aware of a '/updated' parameter to for example show a nice message box to inform the user that the update has completed.
 - 위의 설명에 따라, cmd.exe에서
-'''
+```
 test101.exe /SP- /SILENT /NOICONS
-'''
+```
 를 실행하면 사용자가 무언가를 선택하지 않아도 설치(업데이트)가 진행된다. 사용자는 설지 진행률 정도만 화면에서 확인할 수 있다.
 
 ### iexpress.exe를 통한 문제 해결
@@ -74,7 +74,7 @@ test101.exe /SP- /SILENT /NOICONS
     아까 만들어서 서버에 올려뒀던 test101_update.exe를 다운로드한 뒤 실행한다.
 
     그러면 test101_update.exe가 명령어
-'''cmd.exe /c “test101.exe /SP- /SILENT /NOICONS”'''
+```cmd.exe /c “test101.exe /SP- /SILENT /NOICONS”```
     를 수행한다.
 
     사용자 계정 컨트롤이 ‘이 앱이 디바이스를 변경하는 것을 허용하겠냐’고 묻는다. 사용자가 ‘예’를 누르면, 바로 업데이트가 진행된다.

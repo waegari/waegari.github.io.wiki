@@ -11,6 +11,16 @@
 ### Self-Supervised Learning
 - [AST](https://arxiv.org/abs/2104.01778)
 - [SSAST](https://www.semanticscholar.org/paper/SSAST%3A-Self-Supervised-Audio-Spectrogram-Gong-Lai/12601dd02aa624c4c676f42c8f7b034fa3457e37) : Self-Supervised Audio Spectrogram Transformer
+- CLMR: Contrastive Learning of Musical Representations
+  - [git](https://github.com/waegari/CLMR)
+  - [논문](https://arxiv.org/abs/2103.09410)
+
+### [Transformer](https://wikidocs.net/31379)
+
+## 추천
+- [FLO가 비슷한 노래를 찾는 방법](https://www.blog-dreamus.com/post/flo%EA%B0%80-%EB%B9%84%EC%8A%B7%ED%95%9C-%EB%85%B8%EB%9E%98%EB%A5%BC-%EC%B0%BE%EB%8A%94-%EB%B0%A9%EB%B2%95)
+- 
+
 # Python
 
 # Dart/Flutter

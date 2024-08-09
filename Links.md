@@ -27,4 +27,4 @@
 
 # JavaScript
 ## 테스트
-- [https://ko.javascript.info/testing-mocha]
+- [Mocha.js를 활용한 테스트 코드 작성](https://ko.javascript.info/testing-mocha)

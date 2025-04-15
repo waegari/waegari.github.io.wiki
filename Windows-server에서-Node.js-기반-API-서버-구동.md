@@ -293,6 +293,45 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
         shell: powershell
         run: |
           powershell.exe -ExecutionPolicy Bypass -File "deploy_스크립트_파일_경로\deploy.ps1"
+
+
+      - name: Send success email
+        if: success()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.SMTP_USER }}
+          password: ${{ secrets.SMTP_PASS }}
+          subject: "API 서버 배포 성공"
+          to: ${{ secrets.DEV_EMAILS }}
+          from: GitHub Actions <${{ secrets.SMTP_USER }}>
+          body: |
+            ✅ 배포가 성공적으로 완료되었습니다.
+            - 브랜치: ${{ github.ref_name }}
+            - 커밋: ${{ github.event.head_commit.message }}
+            - 작성자: ${{ github.event.head_commit.author.name }}
+            - 시간: ${{ github.event.head_commit.timestamp }}
+
+      - name: Send failure email
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.SMTP_USER }}
+          password: ${{ secrets.SMTP_PASS }}
+          subject: "API 서버 배포 실패"
+          to: ${{ secrets.DEV_EMAILS }}
+          from: GitHub Actions <${{ secrets.SMTP_USER }}>
+          body: |
+            ❌ 배포에 실패했습니다.
+            - 브랜치: ${{ github.ref_name }}
+            - 커밋: ${{ github.event.head_commit.message }}
+            - 작성자: ${{ github.event.head_commit.author.name }}
+            - 시간: ${{ github.event.head_commit.timestamp }}
   ```
 
 ### ✅️ 테스트

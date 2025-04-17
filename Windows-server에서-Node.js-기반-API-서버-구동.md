@@ -150,7 +150,7 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
 
 - #### 📋 설치 및 등록 방법
   - [NSSM 다운로드](https://nssm.cc/download) 후 압축 해제
-  - PowerShell 또는 CMD에서 다음 명령어 실행:
+  - PowerShell 또는 CMD에서 nssm이 위치한 경로로 이동 후 다음 명령어 실행:
     ```powershell
     nssm install nginx
     ```
@@ -251,7 +251,14 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
   ```
 
 ### ⚠️ 서비스 실행 계정 권한 주의(Windows 환경에서 매우 중요)
-- `.\Administrator`로 등록 시 "서비스로 로그온 허용" 권한 필요 (`secpol.msc`에서 설정)
+- `{디바이스 이름}\Administrator`로 등록 시 "서비스로 로그온 허용" 권한 필요 (`secpol.msc`에서 설정)
+  - 해당 계정이 "서비스로 로그온 허용" 정책에 포함되어 있어야 함
+  - 설정 방법
+    1. `secpol.msc` (로컬 보안 정책) 실행
+    2. 로컬 정책 → 사용자 권한 할당 클릭
+    3. 서비스로 로그온 항목 더블클릭
+    4. `{디바이스 이름}\Administrator`가 목록에 없다면 추가
+    5. powershell에서 `net localgroup Administrators` 입력해 계정이 로컬 관리자 그룹에 포함됐는지 확인
 - 또는 run.cmd 수동 실행 + 작업 스케줄러 사용 가능(___비추천___)
 
 
@@ -293,45 +300,6 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
         shell: powershell
         run: |
           powershell.exe -ExecutionPolicy Bypass -File "deploy_스크립트_파일_경로\deploy.ps1"
-
-
-      - name: Send success email
-        if: success()
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 465
-          secure: true
-          username: ${{ secrets.SMTP_USER }}
-          password: ${{ secrets.SMTP_PASS }}
-          subject: "API 서버 배포 성공"
-          to: ${{ secrets.DEV_EMAILS }}
-          from: GitHub Actions <${{ secrets.SMTP_USER }}>
-          body: |
-            ✅ 배포가 성공적으로 완료되었습니다.
-            - 브랜치: ${{ github.ref_name }}
-            - 커밋: ${{ github.event.head_commit.message }}
-            - 작성자: ${{ github.event.head_commit.author.name }}
-            - 시간: ${{ github.event.head_commit.timestamp }}
-
-      - name: Send failure email
-        if: failure()
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 465
-          secure: true
-          username: ${{ secrets.SMTP_USER }}
-          password: ${{ secrets.SMTP_PASS }}
-          subject: "API 서버 배포 실패"
-          to: ${{ secrets.DEV_EMAILS }}
-          from: GitHub Actions <${{ secrets.SMTP_USER }}>
-          body: |
-            ❌ 배포에 실패했습니다.
-            - 브랜치: ${{ github.ref_name }}
-            - 커밋: ${{ github.event.head_commit.message }}
-            - 작성자: ${{ github.event.head_commit.author.name }}
-            - 시간: ${{ github.event.head_commit.timestamp }}
   ```
 
 ### ✅️ 테스트

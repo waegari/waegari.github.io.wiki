@@ -250,6 +250,11 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
   # !!!이후 등록 절차에 따라 windows 서비스로 등록할 때 반드시 Administrator 등 관리자 계정으로 등록할 것!!!
   ```
 
+4. 등록 여부 확인:
+  - Github에서 Settings > Acrions > Runners
+    - Runner 목록 확인
+    - 추가한 Runner의 Status가 'Idle'이면 등록 성공
+
 ### ⚠️ 서비스 실행 계정 권한 주의(Windows 환경에서 매우 중요)
 - `{디바이스 이름}\Administrator`로 등록 시 "서비스로 로그온 허용" 권한 필요 (`secpol.msc`에서 설정)
   - 해당 계정이 "서비스로 로그온 허용" 정책에 포함되어 있어야 함
@@ -283,6 +288,10 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
   ```
 ### ✅️ GitHub Actions Workflow 설정
 - `프로젝트_루트/.github/workflows/deploy.yml`
+- 아래 workflow에는 배포 성공/실패 여부를 메일로 전송하는 작업이 포함되어 있음(`-name: Send success email` 이하)
+  - 아래 코드를 사용하여 메일 전송 작업 추가 시 Github repository secrets 설정 필요:
+    - Github Settings > Secrets and variables > Actions > Secrets 탭에서 `New repository secret` 버튼을 눌러 추가
+      - e.g. `SMTP_ADDRESS`에 `smtp.gmail.com` 할당
   ```yaml
   name: Deploy to Windows Server
 
@@ -300,6 +309,44 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
         shell: powershell
         run: |
           powershell.exe -ExecutionPolicy Bypass -File "deploy_스크립트_파일_경로\deploy.ps1"
+
+      - name: Send success email
+        if: success()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_ADDRESS }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: true
+          username: ${{ secrets.SMTP_USER }}
+          password: ${{ secrets.SMTP_PASS }}
+          subject: "(서버 이름) API 서버 배포 성공"
+          to: ${{ secrets.DEV_EMAILS }}
+          from: GitHub Actions <${{ secrets.SMTP_USER }}>
+          body: |
+            ✅ 배포가 성공적으로 완료되었습니다.
+            - 브랜치: ${{ github.ref_name }}
+            - 커밋: ${{ github.event.head_commit.message }}
+            - 작성자: ${{ github.event.head_commit.author.name }}
+            - 시간: ${{ github.event.head_commit.timestamp }}
+
+      - name: Send failure email
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_ADDRESS }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: true
+          username: ${{ secrets.SMTP_USER }}
+          password: ${{ secrets.SMTP_PASS }}
+          subject: "(서버 이름) API 서버 배포 실패"
+          to: ${{ secrets.DEV_EMAILS }}
+          from: GitHub Actions <${{ secrets.SMTP_USER }}>
+          body: |
+            ❌ 배포에 실패했습니다.
+            - 브랜치: ${{ github.ref_name }}
+            - 커밋: ${{ github.event.head_commit.message }}
+            - 작성자: ${{ github.event.head_commit.author.name }}
+            - 시간: ${{ github.event.head_commit.timestamp }}
   ```
 
 ### ✅️ 테스트

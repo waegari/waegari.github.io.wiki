@@ -154,7 +154,7 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
     ```
   - GUI 창이 뜨면:
     - **Application Path**: `nginx_설치_경로\nginx.exe`
-    - **Startup directory**: `nginx_설치_경로\conf` (nginx.conf가 있는 폴더)
+    - **Startup directory**: `nginx_설치_경로`
     - **Service name**: `nginx`
     - [Install service] 클릭 → 성공 메시지 확인
 
@@ -366,25 +366,22 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
 - 동일한 도메인에 대해 주당 최대 5개의 새 인증서 발급 가능 (⚠테스트 시 주의)
 
 ### ✅ win-acme 설치
-1. [[win-acme 공식 웹사이트](https://www.win-acme.com/)](https://www.win-acme.com)에서 최신 버전을 다운로드
-   - 또는 [[GitHub 릴리스 페이지](https://github.com/win-acme/win-acme/releases)](https://github.com/win-acme/win-acme/releases)에서 최신 버전의 zip 파일 다운로드
+1. [win-acme 공식 웹사이트](https://www.win-acme.com/)에서 최신 버전을 다운로드
 2. 다운로드한 zip 파일을 원하는 디렉토리에 압축 해제 (예: `C:\Tools\win-acme`)
 3. 압축을 풀면 `wacs.exe` 실행 파일이 생성됨
 
 ### ✅ win-acme로 인증서 발급
-1. 관리자 권한으로 CMD 또는 Powershell 실행
-2. win-acme가 설치된 디렉토리로 이동
+1. 관리자 권한으로 Powershell 실행
+2. `wacs.exe` 실행
    ```Powershell
    cd C:\Tools\win-acme
-   ```
-3. `wacs.exe` 실행
-   ```Powershell
    wacs.exe
    ```
-4. 인증서 발급 단계별 선택지:
-   - **인증서 생성 옵션**: `N` (Create new certificate) 선택
-   - **식별자 타입**: `1` (Manual input) 선택 후 도메인 이름 입력
+3. 인증서 발급 단계별 선택지:
+   - **인증서 생성 선택**: `N` Create new certificate(full options)
+   - **식별자 타입**: `2` Manual input 선택 후 도메인 이름 입력
      - 여러 도메인을 사용하려면 쉼표로 구분하여 입력 (예: `www.도메인.com,도메인.com`)
+   - **식별자 타입**: `2` Manual input 선택 후 도메인 이름 입력
    - **인증 방법**: `2` (HTTP-01 validation using centralized certificate) 선택
      - 이 방법은 웹서버를 통해 도메인 소유권을 확인
    - **파일 저장 위치**: `7` (File system path) 선택 후 경로 지정 (예: `D:\SSL\`)

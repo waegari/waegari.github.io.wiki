@@ -16,6 +16,8 @@
   - pm2로 node.js 프로세스를 관리
   - 자동 로드 밸런싱
   - 무중단 배포
+- [win-acme](https://github.com/win-acme/win-acme)
+  - ssl 인증서 무료 발급 및 자동 갱신
 - GitHub Actions self-hosted runner
   - 자동 배포
 
@@ -74,8 +76,8 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
     sendfile        on;
     keepalive_timeout  65;
 
+    # http(포트번호: 80) 요청은 https로 리다이렉션
     server {
-        # http(포트번호: 80) 요청은 https로 리다이렉션
         listen       80;
         server_name  도메인.com www.도메인.com;
         return 301 https://$host$request_uri
@@ -84,9 +86,23 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
         location = /50x.html {
             root   html;
         }
-        
-        location /api/ {
-            proxy_pass http://localhost:3000;
+    }
+
+    # https
+    server {
+        listen       443 ssl;
+        server_name 도메인.com www.도메인.com;
+
+        ssl_certificate      인증서/파일/경로/인증서.pem;
+        ssl_certificate_key  인증서/파일/경로/키.pem;
+
+        # www 없는 도메인을 www가 있는 도메인으로 리다이렉트
+        if ($host = "도메인.com") {
+          return 301 https://www.도메인.com$request_uri;
+        }
+
+        location /경로(예: api)/ {
+            proxy_pass http://localhost:API서버_포트번호;
             proxy_http_version 1.1;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection 'upgrade';
@@ -99,49 +115,31 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
             add_header 'Access-Control-Allow-Headers' 'Content-Type, Authorization' always;
         }
 
-    server {
-        listen       443 ssl;
-        server_name 도메인.com www.도메인.com;
+        location /api2/ {
+            proxy_pass http://localhost:IIS_API서버_2_포트번호;
+            proxy_http_version 1.1;
 
-        ssl_certificate      인증서.crt;
-        ssl_certificate_key  키.key;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Proto https;
 
-        # www 없는 도메인을 www가 있는 도메인으로 리다이렉트
-        if ($host = "도메인.com") {
-          return 301 https://www.도메인.com$request_uri;
-        }
-
-        location /경로(예: api)/ {
-            root   html;
-            add_header 'Access-Control-Allow-Origin' 'http://localhost:관리자_페이지_포트_번호' always;
+            # CORS 헤더
+            add_header 'Access-Control-Allow-Origin' '*' always;
             add_header 'Access-Control-Allow-Methods' 'GET, POST, PATCH, PUT, DELETE, OPTIONS' always;
             add_header 'Access-Control-Allow-Headers' 'Content-Type, Authorization' always;
-            add_header 'Access-Control-Expose-Headers' 'Authorization';
-            add_header 'Access-Control-Allow-Credentials' 'true' always;
-
-      if ($request_method = 'OPTIONS') {
-          add_header 'Access-Control-Allow-Origin' 'http://localhost:관리자_페이지_포트_번호' always;
-          add_header 'Access-Control-Allow-Methods' 'GET, POST, PATCH, PUT, DELETE' always;
-          add_header 'Access-Control-Allow-Headers' 'Content-Type, Authorization' always;
-          add_header 'Access-Control-Allow-Credentials' 'true' always;
-          return 204;
         }
 
-      proxy_pass http://localhost:api_서버_포트_번호;
-      proxy_set_header Authorization $http_authorization;  # 필요 시 Authorization 헤더 전달
-      proxy_set_header Host $host;
-      proxy_set_header X-Real-IP $remote_addr;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
+        error_page   500 502 503 504  /50x.html;
+        location = /50x.html {
+            root   html;
         }
 
-      # 정적 파일 serve
-      location / {
-        root   ./관리자페이지_html_파일_등_경로;
-        index index.html;
-        try_files $uri $uri/ /index.html;
-      }
-    }  
+        # 정적 파일 serve
+        location / {
+          root   ./관리자페이지_html_파일_등_경로;
+          index index.html;
+          try_files $uri $uri/ /index.html;
+        }
+    }
   }
   ```
 ### ✅ nginx를 windows 서비스로 등록
@@ -224,7 +222,7 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
   - `pm2 list` 명령으로 서버 재부팅 후에도 프로세스가 유지되는지 확인
 ---
 
-## 3. GitHub Actions Runner를 통한 자동 배포
+## 4. GitHub Actions Runner를 통한 자동 배포
 - GitHub Actions Runner를 통해 API 서버에 최신 코드를 자동 배포하는 시스템 구축
 - 반복적이고 비효율적인 수동 배포 작업을 없앰
 - `git push`, pull request 등이 트리거가 됨
@@ -360,3 +358,109 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
 - 서버에서 `pm2 list`로 Node.js 프로세스가 정상 동작하는지 확인
 - API 호출 결과 비교, 버전 번호 확인 등을 통해 새 코드가 반영됐는지 확인
 ---
+
+## 5. win-acme로 인증서 발급 및 관리
+
+- win-acme: Windows 환경에서 Let's Encrypt 인증서 발급, 자동 갱신 기능을 지원하는 도구
+- SSL/TLS 인증서 무료 발급・관리
+- 동일한 도메인에 대해 주당 최대 5개의 새 인증서 발급 가능 (⚠테스트 시 주의)
+
+### ✅ win-acme 설치
+1. [[win-acme 공식 웹사이트](https://www.win-acme.com/)](https://www.win-acme.com)에서 최신 버전을 다운로드
+   - 또는 [[GitHub 릴리스 페이지](https://github.com/win-acme/win-acme/releases)](https://github.com/win-acme/win-acme/releases)에서 최신 버전의 zip 파일 다운로드
+2. 다운로드한 zip 파일을 원하는 디렉토리에 압축 해제 (예: `C:\Tools\win-acme`)
+3. 압축을 풀면 `wacs.exe` 실행 파일이 생성됨
+
+### ✅ win-acme로 인증서 발급
+1. 관리자 권한으로 CMD 또는 Powershell 실행
+2. win-acme가 설치된 디렉토리로 이동
+   ```Powershell
+   cd C:\Tools\win-acme
+   ```
+3. `wacs.exe` 실행
+   ```Powershell
+   wacs.exe
+   ```
+4. 인증서 발급 단계별 선택지:
+   - **인증서 생성 옵션**: `N` (Create new certificate) 선택
+   - **식별자 타입**: `1` (Manual input) 선택 후 도메인 이름 입력
+     - 여러 도메인을 사용하려면 쉼표로 구분하여 입력 (예: `www.도메인.com,도메인.com`)
+   - **인증 방법**: `2` (HTTP-01 validation using centralized certificate) 선택
+     - 이 방법은 웹서버를 통해 도메인 소유권을 확인
+   - **파일 저장 위치**: `7` (File system path) 선택 후 경로 지정 (예: `D:\SSL\`)
+   - **인증서 형식**: `2` (PEM certificates) 선택
+     - nginx와 호환되는 PEM 형식으로 인증서 발급
+   - **인증서 이름**: 기본값 사용 또는 원하는 이름 입력
+   - **자동 갱신 설정**: `y` (Yes) 선택
+
+### ✅ 발급받은 인증서 nginx에 적용
+1. 발급된 인증서 파일 확인
+   - `fullchain.pem`: 인증서와 중간 인증서가 포함된 파일
+   - `privkey.pem`: 개인 키 파일
+
+2. nginx.conf 파일에 인증서 경로 설정
+   ```
+   server {
+       listen       443 ssl;
+       server_name  도메인.com www.도메인.com;
+       
+       # 인증서 경로 설정
+       ssl_certificate      D:\SSL\fullchain.pem;
+       ssl_certificate_key  D:\SSL\privkey.pem;
+       
+       # SSL 설정 최적화 (선택 사항)
+       ssl_protocols TLSv1.2 TLSv1.3;
+       ssl_prefer_server_ciphers on;
+       ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384';
+       ssl_session_cache shared:SSL:10m;
+       
+       # 기타 nginx 설정...
+   }
+   ```
+
+3. nginx 서비스 재시작
+   ```cmd
+   nssm restart nginx
+   ```
+   또는
+   ```cmd
+   net stop nginx && net start nginx
+   ```
+   또는 PowerShell에서:
+   ```powershell
+   Restart-Service -Name nginx
+   ```
+
+### ✅ 인증서 자동 갱신 설정
+win-acme는 기본적으로 자동 갱신 기능을 제공합니다. Let's Encrypt 인증서는 90일마다 갱신해야 하며, win-acme는 기본적으로 만료 30일 전에 자동으로 갱신을 시도합니다.
+
+1. 작업 스케줄러에 자동 갱신 작업 추가
+   - win-acme 설치 시 자동으로 작업 스케줄러에 등록됨
+   - 수동으로 확인하려면 `작업 스케줄러` 열고 "win-acme renew" 작업 확인
+
+2. 인증서 갱신 후 nginx 재시작을 위한 스크립트 설정 (선택 사항)
+   - `D:\win-acme\renewal-hooks\post\restart-nginx.bat` 파일 생성:
+     ```bat
+     @echo off
+     echo %DATE% %TIME% Restarting nginx after certificate renewal >> D:\win-acme\logs\nginx-restart.log
+     net stop nginx >> D:\win-acme\logs\nginx-restart.log 2>&1
+     net start nginx >> D:\win-acme\logs\nginx-restart.log 2>&1
+     ```
+
+3. 수동으로 인증서 갱신 테스트 (선택 사항)
+   ```cmd
+   wacs.exe --renew --force
+   ```
+
+### ⚠️ 주의사항
+- 방화벽에서 80포트(HTTP)와 443포트(HTTPS)가 열려있어야 함
+- Let's Encrypt는 발급 요청 횟수에 제한이 있으므로, 테스트 시 주의
+- 운영 서버에 적용하기 전에 테스트 환경에서 충분히 검증 후 적용
+
+### ✅ 인증서 갱신 상태 확인
+- `D:\win-acme\acme-v02.api.letsencrypt.org` 디렉토리에서 인증서 상태 확인 가능
+- 작업 스케줄러의 기록에서 갱신 작업 성공 여부 확인
+
+---
+
+이상으로 Windows Server 환경에서 Node.js 기반 API 서버 구축 및 자동 배포 시스템 구축 방법에 대한 설명을 마칩니다. 이 문서의 내용을 따라 설정하면 안정적이고 보안이 강화된 서버 환경을 구축할 수 있습니다.

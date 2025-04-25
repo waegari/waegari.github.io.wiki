@@ -21,7 +21,7 @@ win-acme(Windows ACME Simple)는 Windows 환경에서 Let's Encrypt와 같은 AC
 1. **도메인 소유권 확인 (Challenge)**:
    - win-acme는 Let's Encrypt 서버에 인증서 발급 요청을 보냅니다.
    - Let's Encrypt는 도메인 소유권을 확인하기 위해 challenge 파일을 요청합니다.
-   - 이 과정에서, 가령 http-01 방식(웹 서버에 특정 파일 생성)을 사용할 수 있습니다.
+   - 이 과정에서, http-01(웹 서버에 특정 파일 생성) 방식, DNS 방식 등을 사용할 수 있습니다. (이 매뉴얼에서는 http-01 방식을 선택)
    - win-acme는 `.well-known/acme-challenge/` 경로에 challenge 파일을 생성합니다.
    - Let's Encrypt 서버는 해당 도메인의 특정 URL(예: `http://example.com/.well-known/acme-challenge/token`)에 접속하여 파일을 확인합니다.
 

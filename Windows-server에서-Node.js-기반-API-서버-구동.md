@@ -2,6 +2,31 @@
 
 이 문서에서는 Windows Server 환경에서 NodeJS 기반 API 서버를 nginx, pm2를 통해 구동하고, GitHub Actions을 활용하여 자동 배포하는 시스템을 구축하는 방법을 설명합니다.
 
+## 목차
+1. [개요](#1-개요)
+   - [구성 요소](#-구성-요소)
+   - [필수 프로그램 설치](#-필수-프로그램-설치)
+   - [프로젝트 구조 예시](#-프로젝트-구조-예시)
+2. [nginx 설정](#2-nginx-설정)
+   - [설정 순서](#-설정-순서)
+   - [nginx.conf 설정](#-nginxconf-설정)
+   - [nginx를 windows 서비스로 등록](#-nginx를-windows-서비스로-등록)
+3. [PM2로 프로세스 관리](#3-pm2로-프로세스-관리)
+   - [Windows 부팅 시 PM2 자동 실행 설정](#-windows-부팅-시-pm2-자동-실행-설정-작업-스케줄러-이용)
+4. [GitHub Actions Runner를 통한 자동 배포](#4-github-actions-runner를-통한-자동-배포)
+   - [GitHub에서 runner 등록](#-github에서-runner-등록)
+   - [서비스 실행 계정 권한 주의](#-서비스-실행-계정-권한-주의windows-환경에서-매우-중요)
+   - [배포 스크립트 작성](#️-배포-스크립트-작성-deployps1)
+   - [GitHub Actions Workflow 설정](#️-github-actions-workflow-설정)
+   - [테스트 및 확인 사항](#️-테스트)
+5. [win-acme로 인증서 발급 및 관리](#5-win-acme로-인증서-발급-및-관리)
+   - [win-acme 설치](#-win-acme-설치)
+   - [인증서 발급](#-win-acme로-인증서-발급)
+   - [nginx에 인증서 적용](#-발급받은-인증서-nginx에-적용)
+   - [인증서 자동 갱신 설정](#-인증서-자동-갱신-설정)
+   - [주의사항](#-주의사항)
+   - [인증서 갱신 상태 확인](#-인증서-갱신-상태-확인)
+
 ---
 
 ## 1. 개요
@@ -25,7 +50,7 @@
 - [Node.js](https://nodejs.org/)
 - [Git](https://git-scm.com/)
 - [PM2](https://pm2.keymetrics.io/)
-  - 프로젝트 루트 경로에서 `npm install -g pm2` 실행해 설치
+  - 프로젝트 루트 경로에서 `npm install -g pm2` 명령으로 설치
 - [nginx](https://nginx.org/)
 
 ### ✅ 프로젝트 구조 예시
@@ -360,103 +385,6 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
 ---
 
 ## 5. win-acme로 인증서 발급 및 관리
-
-- win-acme: Windows 환경에서 Let's Encrypt 인증서 발급, 자동 갱신 기능을 지원하는 도구
-- SSL/TLS 인증서 무료 발급・관리
-- 동일한 도메인에 대해 주당 최대 5개의 새 인증서 발급 가능 (⚠테스트 시 주의)
-
-### ✅ win-acme 설치
-1. [win-acme 공식 웹사이트](https://www.win-acme.com/)에서 최신 버전을 다운로드
-2. 다운로드한 zip 파일을 원하는 디렉토리에 압축 해제 (예: `C:\Tools\win-acme`)
-3. 압축을 풀면 `wacs.exe` 실행 파일이 생성됨
-
-### ✅ win-acme로 인증서 발급
-1. 관리자 권한으로 Powershell 실행
-2. `wacs.exe` 실행
-   ```Powershell
-   cd C:\Tools\win-acme
-   wacs.exe
-   ```
-3. 인증서 발급 단계별 선택지:
-   - **인증서 생성 선택**: `N` Create new certificate(full options)
-   - **식별자 타입**: `2` Manual input 선택 후 도메인 이름 입력
-     - 여러 도메인을 사용하려면 쉼표로 구분하여 입력 (예: `www.도메인.com,도메인.com`)
-   - **식별자 타입**: `2` Manual input 선택 후 도메인 이름 입력
-   - **인증 방법**: `2` (HTTP-01 validation using centralized certificate) 선택
-     - 이 방법은 웹서버를 통해 도메인 소유권을 확인
-   - **파일 저장 위치**: `7` (File system path) 선택 후 경로 지정 (예: `D:\SSL\`)
-   - **인증서 형식**: `2` (PEM certificates) 선택
-     - nginx와 호환되는 PEM 형식으로 인증서 발급
-   - **인증서 이름**: 기본값 사용 또는 원하는 이름 입력
-   - **자동 갱신 설정**: `y` (Yes) 선택
-
-### ✅ 발급받은 인증서 nginx에 적용
-1. 발급된 인증서 파일 확인
-   - `fullchain.pem`: 인증서와 중간 인증서가 포함된 파일
-   - `privkey.pem`: 개인 키 파일
-
-2. nginx.conf 파일에 인증서 경로 설정
-   ```
-   server {
-       listen       443 ssl;
-       server_name  도메인.com www.도메인.com;
-       
-       # 인증서 경로 설정
-       ssl_certificate      D:\SSL\fullchain.pem;
-       ssl_certificate_key  D:\SSL\privkey.pem;
-       
-       # SSL 설정 최적화 (선택 사항)
-       ssl_protocols TLSv1.2 TLSv1.3;
-       ssl_prefer_server_ciphers on;
-       ssl_ciphers 'ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384';
-       ssl_session_cache shared:SSL:10m;
-       
-       # 기타 nginx 설정...
-   }
-   ```
-
-3. nginx 서비스 재시작
-   ```cmd
-   nssm restart nginx
-   ```
-   또는
-   ```cmd
-   net stop nginx && net start nginx
-   ```
-   또는 PowerShell에서:
-   ```powershell
-   Restart-Service -Name nginx
-   ```
-
-### ✅ 인증서 자동 갱신 설정
-win-acme는 기본적으로 자동 갱신 기능을 제공합니다. Let's Encrypt 인증서는 90일마다 갱신해야 하며, win-acme는 기본적으로 만료 30일 전에 자동으로 갱신을 시도합니다.
-
-1. 작업 스케줄러에 자동 갱신 작업 추가
-   - win-acme 설치 시 자동으로 작업 스케줄러에 등록됨
-   - 수동으로 확인하려면 `작업 스케줄러` 열고 "win-acme renew" 작업 확인
-
-2. 인증서 갱신 후 nginx 재시작을 위한 스크립트 설정 (선택 사항)
-   - `D:\win-acme\renewal-hooks\post\restart-nginx.bat` 파일 생성:
-     ```bat
-     @echo off
-     echo %DATE% %TIME% Restarting nginx after certificate renewal >> D:\win-acme\logs\nginx-restart.log
-     net stop nginx >> D:\win-acme\logs\nginx-restart.log 2>&1
-     net start nginx >> D:\win-acme\logs\nginx-restart.log 2>&1
-     ```
-
-3. 수동으로 인증서 갱신 테스트 (선택 사항)
-   ```cmd
-   wacs.exe --renew --force
-   ```
-
-### ⚠️ 주의사항
-- 방화벽에서 80포트(HTTP)와 443포트(HTTPS)가 열려있어야 함
-- Let's Encrypt는 발급 요청 횟수에 제한이 있으므로, 테스트 시 주의
-- 운영 서버에 적용하기 전에 테스트 환경에서 충분히 검증 후 적용
-
-### ✅ 인증서 갱신 상태 확인
-- `D:\win-acme\acme-v02.api.letsencrypt.org` 디렉토리에서 인증서 상태 확인 가능
-- 작업 스케줄러의 기록에서 갱신 작업 성공 여부 확인
 
 ---
 

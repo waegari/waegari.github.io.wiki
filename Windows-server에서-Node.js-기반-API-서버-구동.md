@@ -137,7 +137,7 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
             proxy_pass http://localhost:IIS_API서버_2_포트번호;
             proxy_http_version 1.1;
 
-            proxy_set_header Host $proxy_host;     # proxy_pass의 호스트를 사용(예: 8080)
+            proxy_set_header Host $proxy_host;   # 중요! proxy_pass의 호스트를 사용(IIS_API서버_2_포트번호)
             proxy_set_header X-Forwarded-For $remote_addr;
             proxy_set_header X-Forwarded-Proto https;
 

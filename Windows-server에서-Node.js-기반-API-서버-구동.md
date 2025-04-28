@@ -19,8 +19,7 @@
    - [배포 스크립트 작성](#️-배포-스크립트-작성-deployps1)
    - [GitHub Actions Workflow 설정](#️-github-actions-workflow-설정)
    - [테스트 및 확인 사항](#️-테스트)
-5. [win-acme로 인증서 발급 및 관리](#5-win-acme로-인증서-발급-및-관리)
-
+5. [win-acme로 인증서 발급 및 관리](https://github.com/waegari/waegari.github.io/wiki/win%E2%80%90acme%EB%A5%BC-%EC%82%AC%EC%9A%A9%ED%95%B4-%EB%AC%B4%EB%A3%8C-SSL-%EC%9D%B8%EC%A6%9D%EC%84%9C-%EC%83%9D%EC%84%B1---%EA%B0%B1%EC%8B%A0-%EC%9E%90%EB%8F%99%ED%99%94%ED%95%98%EA%B8%B0)
 ---
 
 ## 1. 개요
@@ -378,7 +377,7 @@ D:\pm2-resurrect.bat # pm2 resurrect 명령어
 - API 호출 결과 비교, 버전 번호 확인 등을 통해 새 코드가 반영됐는지 확인
 ---
 
-## 5. win-acme로 인증서 발급 및 관리
+## 5. [win-acme로 인증서 발급 및 관리](https://github.com/waegari/waegari.github.io/wiki/win%E2%80%90acme%EB%A5%BC-%EC%82%AC%EC%9A%A9%ED%95%B4-%EB%AC%B4%EB%A3%8C-SSL-%EC%9D%B8%EC%A6%9D%EC%84%9C-%EC%83%9D%EC%84%B1---%EA%B0%B1%EC%8B%A0-%EC%9E%90%EB%8F%99%ED%99%94%ED%95%98%EA%B8%B0)
 
 ---
 

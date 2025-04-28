@@ -42,7 +42,7 @@ win-acme(Windows ACME Simple)는 Windows 환경에서 Let's Encrypt와 같은 AC
 
 ### 필수 설정
 1. **Windows Server OS에서**:
-   - win-acme 디렉토리에 `.well-known/acme-challenge` 폴더 생성
+   - win-acme 디렉토리에 `.well-known/acme-challenge` 및 `Logs` 폴더 생성
    - 인증서 저장을 위한 디렉토리 생성 (예: `C:\nginx\certs\www.example.com`)
    - 갱신 자동화를 위한 작업 스케줄러 설정
    - 인증서 갱신 후 NGINX 재시작을 위한 스크립트 준비(예: `restart-nginx.bat`)
@@ -120,8 +120,9 @@ server {
 ### 2. NGINX 서비스 재시작 스크립트 준비
 인증서 갱신 후 NGINX를 자동으로 재시작하기 위한 배치 스크립트를 생성합니다:
 
-1. `C:\Tools\win-acme\Scripts` 디렉토리에 `restart-nginx.bat` 파일을 생성합니다.
-2. 내용은 다음과 같습니다:
+1. `C:\Tools\win-acme\Logs` 디렉토리를 생성합니다.
+2. `C:\Tools\win-acme\Scripts` 디렉토리에 `restart-nginx.bat` 파일을 생성합니다.
+3. 내용은 다음과 같습니다:
 
 ```batch
 @echo off

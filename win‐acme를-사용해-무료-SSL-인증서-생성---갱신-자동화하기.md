@@ -200,7 +200,7 @@ wacs.exe
 
  Would you like to split this source into multiple certificates?:
 ```
-- 입력: `4` (Single certificate - 단일 인증서)
+- 입력: `2` (Separate certificate for each host)
 
 ### 5. 도메인 소유권 확인 방법 선택
 ```

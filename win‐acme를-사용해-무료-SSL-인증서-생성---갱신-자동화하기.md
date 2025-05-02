@@ -96,8 +96,8 @@ server {
     server_name example.com www.example.com;
     ...
     # SSL 인증서 경로 (인증서 발급 후 설정)
-    # ssl_certificate      C:/nginx/certs/www.example.com-chain.pem;
-    # ssl_certificate_key  C:/nginx/certs/www.example.com-key.pem;
+    # ssl_certificate      C:/nginx/certs/www.example.com/www.example.com-chain.pem;
+    # ssl_certificate_key  C:/nginx/certs/www.example.com/www.example.com-key.pem;
     ...
     # 다른 모든 요청 처리
     ...
@@ -193,7 +193,7 @@ wacs.exe
 
  Would you like to split this source into multiple certificates?:
 ```
-- 입력: `2` (Separate certificate for each host)
+- 입력: `4` Single certificate
 
 ### 5. 도메인 소유권 확인 방법 선택
 ```

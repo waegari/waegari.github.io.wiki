@@ -96,16 +96,8 @@ server {
     server_name example.com www.example.com;
     ...
     # SSL 인증서 경로 (인증서 발급 후 설정)
-    # ssl_certificate      C:/nginx/certs/www.example.com/www.example.com-chain.pem;
-    # ssl_certificate_key  C:/nginx/certs/www.example.com/www.example.com-key.pem;
-    ...
-    # Let's Encrypt 검증 경로 - 최상위 priority로 설정
-    location ^~ /.well-known/acme-challenge/ {
-        root C:/Tools/win-acme;
-        default_type text/plain;
-        # SPA 리다이렉트를 방지하기 위한 설정
-        try_files $uri =404;  # 파일이 없으면 404 반환, index.html로 리다이렉트하지 않음
-    }
+    # ssl_certificate      C:/nginx/certs/www.example.com-chain.pem;
+    # ssl_certificate_key  C:/nginx/certs/www.example.com-key.pem;
     ...
     # 다른 모든 요청 처리
     ...
@@ -177,7 +169,8 @@ wacs.exe
 ```
  Host:
 ```
-- 입력: 인증서를 발급받을 도메인 이름 (예: `www.example.com`)
+- 입력: 인증서를 발급받을 도메인 이름 (예: `www.example.com,test.example.com`)
+- 쉼표(',')를 구분자로 복수 도메인 입력 가능
 
 ```
  Friendly name '[Manual] www.example.com'. <Enter> to accept or type desired name:
@@ -271,7 +264,7 @@ wacs.exe
 ```
  File path:
 ```
-- 입력: 인증서 파일을 저장할 경로 (예: `C:\nginx\certs\www.example.com`)
+- 입력: 인증서 파일을 저장할 경로 (예: `C:\nginx\certs`)
 
 ```
  Password to set for the private key .pem file.

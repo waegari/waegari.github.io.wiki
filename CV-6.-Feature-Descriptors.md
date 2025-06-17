@@ -1,111 +1,187 @@
-# 챕터 6: Feature Descriptors
+# 챕터 6: Descriptors (피처 디스크립터)
 
 ---
 
-## 1. Feature Descriptor란?
+## 1. 개념 및 기본 원리
 
-* **정의:**
-  이미지 내에서 검출된 keypoint(interest point)의 ‘로컬 주변’을 수치화한 벡터(=피처 벡터, feature vector)
-  → 이미지의 지문(fingerprint)처럼 ‘서로 다른 이미지’의 대응점 매칭/인식에 사용
-
-* **왜 필요한가?**
-
-  * 같은 객체라도 촬영 환경(조명, 위치, 크기, 각도 등)이 다르면 keypoint 좌표만으로는 대응 불가
-  * **Descriptor**는 keypoint 주변 정보를 압축, 고차원 벡터로 변환
-  * 여러 이미지에서 동일한 특징을 ‘정량적으로 비교’ 가능하게 만듦
+* **Descriptor**란?
+  이미지에서 검출된 **Keypoint(Interest Point)** 주변의 시각적 정보를 수치화한 **Feature Vector**로,
+  이미지 매칭, 인식, 3D 재구성 등에서 핵심 역할을 한다.
+  *Feature Descriptor*는 “이미지의 지문(fingerprint)” 역할을 하며,
+  서로 다른 이미지에서 같은 포인트임을 정량적으로 비교할 수 있도록 한다.
 
 ---
 
-## 2. Local Feature Descriptor의 **요구사항**
+## 2. Feature Descriptor의 **요구 조건**
 
-* **반복성(Repetitive):**
-  서로 다른 이미지에서 같은 포인트를 독립적으로 찾아야 함
-* **불변성(Invariance):**
-  Translation, Rotation, Scale, Affine, Noise, Blur 변화에 강해야 함
-* **Locality:**
-  가림(occlusion), 배경 잡음(clutter), 조명 변화에 로컬하게 강해야 함
-* **Distinctiveness:**
-  주변 구조가 충분히 구별 가능해야 함 (비슷비슷한 곳은 구분 못함)
-* **Quantity:**
-  충분히 많은 포인트가 검출되어야 이미지 전체를 잘 대표함
-* **Efficiency:**
-  연산량과 저장공간 면에서 효율적이어야 함
-  → 시험에 자주 나옴! (요구조건 전부 쓰기 문제 주의)
+1. **Repetitiveness (반복성)**
+
+   * 서로 다른 이미지에서도 같은 포인트를 독립적으로 검출해야 한다.
+
+2. **Invariance (불변성)**
+
+   * Translation, Rotation, Scale, Affine, Noise, Blur 등의 변화에 대해 강인해야 한다.
+
+3. **Locality (지역성)**
+
+   * 가림(Occlusion), Clutter, 조명 변화 등 국부적 변화에 잘 견뎌야 한다.
+
+4. **Distinctiveness (구별성)**
+
+   * 주변 구조가 충분히 독특해야 한다(비슷한 곳끼리는 구분 가능해야 한다).
+
+5. **Quantity (수량성)**
+
+   * 충분한 개수의 Keypoint가 검출되어야 전체 이미지를 잘 대표할 수 있다.
+
+6. **Efficiency (효율성)**
+
+   * 계산 및 저장이 효율적이어야 한다.
 
 ---
 
-## 3. 주요 Feature Descriptor **종류 및 원리**
+## 3. 주요 Feature Descriptor **종류와 작동 원리**
 
-### 1) **LBP (Local Binary Patterns)**
+### 1) **LBP (Local Binary Pattern)**
 
-* **작동 원리:**
+* **원리:**
+  3x3 윈도우 내에서 중심 픽셀과 8개 이웃 픽셀 값을 비교,
+  이웃 픽셀이 중심보다 크거나 같으면 1, 아니면 0.
+  → 8자리 이진수 생성, 이를 10진수로 변환하여 중심 위치에 저장.
 
-  1. 3x3 윈도우를 픽셀 위에 놓고, 중심 픽셀과 8개 이웃 픽셀 값 비교
-  2. 이웃이 중심 이상이면 1, 아니면 0 → 8자리 이진수 → 10진수 변환
-  3. 결과값을 중심 위치에 저장
-* **유니폼 LBP:**
+* **수식:**
 
-  * 0↔1의 전이가 2번 이하인 패턴만 ‘유니폼’으로 구분
-  * 예: 00000000, 11111111 (유니폼), 01010101 (비유니폼)
-* **장점:** 계산 빠르고 단순, 회전/조명 약간의 변화에 강함
-* **단점:** 큰 스케일 변화나, 고급 변형에는 약함
+  $$
+  LBP(x_c, y_c) = \sum_{p=0}^{7} s(g_p - g_c) \cdot 2^p
+  $$
+
+  $s(x) = 1$ if $x \geq 0$, else $0$
+
+* **Uniform LBP:**
+  0↔1 전이가 2번 이하인 패턴.
+  예시: 00000000, 11111111(유니폼), 01010101(비유니폼)
+
+* **장점:** 빠르고 단순하며 조명 변화에 강함
+
+* **단점:** 큰 스케일 변화나 회전에 약함
+
+---
 
 ### 2) **SIFT (Scale-Invariant Feature Transform)**
 
-* **핵심:**
+* **핵심 특징:**
 
-  * 스케일·회전 불변!
-  * Keypoint 검출 + 디스크립터 생성(128차원)
-* **과정:**
+  * Scale, Rotation 불변
+  * 128차원 Feature Vector
 
-  1. Scale space 극값 검출 (Difference of Gaussian)
-  2. Keypoint localization
-  3. Orientation 할당
-  4. Descriptor: 4x4 그리드 내 8방향 히스토그램(총 128차원)
-* **장점:** 견고함, 다양한 변화에 강함
-* **단점:** 계산 복잡, 특허 문제로 OpenCV에선 SURF, ORB 등으로 대체
+* **주요 과정:**
 
-### 3) **그 외 주요 Descriptor**
+  1. Scale-space에서 극값(Extrema) 검출 (Difference of Gaussian, DoG)
+  2. Keypoint Localization
+  3. Orientation Assignment (Gradient 방향)
+  4. Descriptor 생성 (4x4 셀, 각 셀별 8방향 Histogram → 총 128차원)
 
-* **GLOH (Gradient Location Orientation Histogram):**
-  SIFT 확장, 더 긴 벡터
-* **SURF (Speeded Up Robust Features):**
-  SIFT와 유사, 더 빠름
-* **DAISY, BRISK, LATCH, LIFT 등:**
-  속도·강인성·러닝기반 등 다양한 특징을 가짐
+* **수식:**
 
----
+  $$
+  D(x, y, \sigma) = L(x, y, k\sigma) - L(x, y, \sigma)
+  $$
 
-## 4. 활용 예시
+  $$
+  m(x, y) = \sqrt{(L(x+1, y) - L(x-1, y))^2 + (L(x, y+1) - L(x, y-1))^2}
+  $$
 
-* **이미지 매칭, 파노라마 스티칭, 3D 모델링, 이미지 검색, 객체 검출** 등
-* **응용문제/사례형 문제**에 자주 등장함
+  $$
+  \theta(x, y) = \arctan2(L(x, y+1) - L(x, y-1), L(x+1, y) - L(x-1, y))
+  $$
 
----
+* **장점:** 변화에 강함, 매칭 성능 우수
 
-## 5. 요약 정리표 (암기용)
-
-| Descriptor             | 주요 특징           | 장점            | 단점        |
-| ---------------------- | --------------- | ------------- | --------- |
-| LBP                    | 3x3 패턴 이진화      | 빠름, 단순        | 스케일 변화 약함 |
-| SIFT                   | 스케일/회전 불변, 128D | 변화에 강함        | 느림, 특허    |
-| SURF                   | SIFT 유사, 빠름     | 속도            | 특허        |
-| BRISK/DAISY/LATCH/LIFT | 다양한 목적          | 속도, 강인성, 러닝기반 | 구현 복잡     |
+* **단점:** 연산량 많음, 특허 문제
 
 ---
 
-## 6. 수업 세부 포인트/팁
+### 3) **SURF, GLOH, DAISY, BRISK, LATCH, LIFT 등**
 
-* Descriptor는 “고차원 피처 벡터로 정보 압축”
-* SIFT의 128D, LBP의 유니폼 패턴 등 **구체적 수치** 시험에 자주 나옴
-* “핸드크래프트 방식과 러닝기반 방식의 장단점”도 주관식 대비 필요
-* **Descriptor의 요구사항**(반복성, 불변성 등) 암기 필수!
+* **SURF (Speeded-Up Robust Features):**
+  SIFT와 유사, Box Filter 및 Integral Image로 계산 효율 극대화
+
+* **GLOH, DAISY:**
+  SIFT 구조 확장/변형. 더 길거나 공간 분할이 세분화된 벡터
+
+* **BRISK, LATCH, LIFT:**
+  Binary Descriptor 기반(0/1), 속도 빠름, 대용량 매칭에서 강점
 
 ---
 
-### \[암기·메모용 키워드]
+## 4. Descriptor **비교/정리 표**
 
-* Feature Descriptor = “이미지의 지문”, Keypoint 주변 정보 → 벡터
-* LBP, SIFT, SURF, DAISY, BRISK, LATCH, LIFT
-* Repetitive, Invariance, Locality, Distinctiveness, Quantity, Efficiency
-* 윈도우 기반 이진화, 히스토그램 기반, 신경망 기반
+| Descriptor  | 대표적 특징                  | 장점               | 단점            |
+| ----------- | ----------------------- | ---------------- | ------------- |
+| **LBP**     | 3x3 이진패턴, Uniform 패턴    | 계산 빠름, 조명 변화에 강함 | 스케일/회전 변화 약함  |
+| **SIFT**    | Scale/Rotation 불변, 128D | 변화에 강함, 매칭 정확    | 느림, 특허        |
+| **SURF**    | Box Filter, 빠른 연산       | 속도 빠름            | 특허, 일부 상황 약함  |
+| **Binary류** | BRISK, LATCH 등          | 대용량에서 빠름         | 정보 손실, 민감성 있음 |
+
+---
+
+## 5. **Descriptor Matching(매칭) 및 거리 계산**
+
+* **Euclidean Distance (실수형):**
+
+  $$
+  d(\mathbf{f}_1, \mathbf{f}_2) = \sqrt{\sum_{i=1}^{N} (f_{1i} - f_{2i})^2}
+  $$
+* **Hamming Distance (Binary Descriptor):**
+
+  * 두 벡터 간 “1의 개수” 세서 거리 산출
+
+---
+
+## 6. 자주 나오는 **계산/암기 예시**
+
+### (1) **LBP 코드 계산 예시**
+
+* 중심 픽셀: 30, 이웃 값: \[35, 20, 28, 33, 32, 29, 40, 25]
+* $s(g_p - g_c)$: \[1, 0, 0, 1, 1, 0, 1, 0] → 10011010(2진) → 154(10진)
+
+### (2) **SIFT 128차원 구조 유도**
+
+* 4x4 셀(16개) × 각 셀마다 8방향 = 128
+
+---
+
+## 7. **객관식 예시: 틀린 것/맞는 것 모두 고르시오**
+
+* **문제:** 아래 중 LBP(Local Binary Pattern)에 대한 설명으로 틀린 것을 모두 고르시오.
+  ① 중심 픽셀과 8개 이웃 픽셀을 비교한다.
+  ② 결과 이진수는 16비트로 구성된다.
+  ③ Uniform LBP는 0↔1 전이가 2회 이하인 패턴이다.
+  ④ LBP는 큰 스케일 변화에도 강하다.
+
+* **정답:** ②, ④ (LBP는 8비트/스케일 변화에 약함)
+
+---
+
+## 8. **주관식 예시: 아는 대로 서술하시오**
+
+* “SIFT(Scale-Invariant Feature Transform)의 주요 단계와 장단점을 아는 대로 서술하시오.”
+* “Descriptor가 갖춰야 하는 주요 요구 조건에 대해 설명하시오.”
+
+---
+
+## 9. **핵심 암기/메모 키워드**
+
+* **Feature Descriptor** = 이미지의 지문, Keypoint 주변 정보 → 벡터
+* **LBP, SIFT, SURF, BRISK, DAISY, LATCH, LIFT**
+* **Repetitiveness, Invariance, Locality, Distinctiveness, Quantity, Efficiency**
+* **LBP 수식**, **SIFT 128D**, **Uniform Pattern**, **Euclidean/Hamming Distance**
+* **Matching = Distance 계산**
+
+---
+
+### ★ **실전 대비 팁**
+
+* 모든 Descriptor의 정의·요구조건·대표적 수식·장단점·실제 사용 상황 암기
+* 계산 문제(LBP, Distance, SIFT 차원 등) 연습
+* “핸드크래프트 vs 러닝기반” Descriptor 비교 주관식도 준비
